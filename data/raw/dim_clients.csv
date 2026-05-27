@@ -1,0 +1,42 @@
+id_client,raison_sociale,email,telephone,segment,id_region
+1,Avocats Dupont & Associés,contact@avocats.fr,+33 06 45 41 38,TPE,11
+2,Cabinet Médical Saint-Luc,contact@cabinet.fr,+33 06 85 64 14,TPE,12
+3,SARL Menuiserie Lebrun,contact@sarl,+33 06 81 35 93,Grand compte,2
+4,Agence Immobilière Horizon,contact@agence.fr,+33 06 67 85 45,TPE,9
+5,BTP Leconte Construction,contact@btp.fr,+33 07 45 29 37,PME,3
+6,Comptabilité Aurel & Partners,contact@comptabilite.fr,+33 07 22 55 54,PME,2
+7,Pharmacie Centrale de Lyon,contact@pharmacie.fr,+33 9 68 78 25,PME,5
+8,Clinique du Parc,contact@clinique.fr,+33 07 90 89 56,PME,2
+9,Auto-École Durand,contact@auto-ecole.fr,+33 06 94 39 47,TPE,4
+10,Architectes Réunis SASU,contact@architectes.fr,+33 07 45 68 91,PME,4
+11,SCI Les Oliviers,contactscigmail.com,+33 06 95 44 99,Grand compte,3
+12,Imprimerie Gutenberg,contact@imprimerie.fr,+33 06 78 41 30,PME,11
+13,Cabinet Vétérinaire Pasteur,contact@cabinet.fr,+33 06 97 51 17,TPE,7
+14,École Montessori Lumière,,+33 07 61 44 18,TPE,1
+15,Traiteur Saveurs du Sud,contact@traiteur.fr,+33 06 93 73 60,Grand compte,10
+16,Notaires Blanchard & Fils,contact@notaires.fr,+33 07 27 41 81,PME,8
+17,Expert Comptable Renard,contact@expert.fr,+33 07 84 61 56,TPE,5
+18,Plomberie Mercier SAS,contact@plomberie.fr,+33 00 21 16 24,TPE,3
+19,Agence Communication Pixel,contact@agence.fr,+33 07 86 18 59,PME,11
+20,Studio Photo Cliché,contact@studio.fr,+33 07 80 11 97,Grand compte,10
+21,Laboratoire Analysys,contact@laboratoire.fr,+33 07 92 53 24,PME,2
+22,Kinésithérapie Active,contactkinesitherapiegmail.com,+33 06 43 74 32,PME,7
+23,Optique Vision Plus,contact@optique.fr,+33 06 29 57 30,PME,2
+24,Assurance Mutuelle Rhône,contact@assurance.fr,+33 07 72 12 24,PME,9
+25,Transport Logistique SARL,contact@transport.fr,+33 06 40 82 20,TPE,5
+26,Conseil Juridique Aumont,contact@conseil.fr,+33 06 78 26 26,Grand compte,12
+27,Boucherie Artisanale Martin,,+33 06 43 77 87,PME,8
+28,Librairie Le Page,contact@librairie.fr,+33 06 49 61 95,Grand compte,4
+29,Maison de Retraite Les Pins,contact@maison.fr,+33 07 25 41 38,TPE,6
+30,Centre Formation Pro+,contact@centre.fr,+33 9 80 39 85,TPE,6
+31,Cabinet Orthodontie Sourire,contact@cabinet.fr,+33 06 39 18 14,PME,1
+32,Géomètre Expert Terrain,contact@geometre.fr,+33 06 45 95 72,TPE,2
+33,Société Nettoyage Net+,contact@societe.fr,+33 07 41 70 62,TPE,9
+34,Restauration Collective Nutr',contact@restauration.fr,+33 07 55 64 62,PME,2
+35,IT Solutions SARL,contact@@it.fr,+33 06 17 61 53,TPE,12
+36,Fiduciaire du Nord,contact@fiduciaire.fr,+33 06 78 67 27,PME,4
+37,Fleuriste Bouquet d'Or,contact@fleuriste.fr,+33 07 41 19 66,PME,3
+38,,contact@garage.fr,+33 06 21 40 31,PME,2
+39,Orthophonie Cabinet Parole,contact@orthophonie.fr,+33 06 61 17 31,PME,8
+40,Coworking Espace Créatif,contact@coworking.fr,+33 07 68 46 64,Grand compte,1
+41,BTP Leconte Construction,contact@btp.fr,+33 07 45 29 37,PME,3

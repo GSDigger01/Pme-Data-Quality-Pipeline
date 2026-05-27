@@ -1,75 +1,138 @@
-version: '3.8'
+# =============================================================================
+# docker-compose.yml — PROJET_GX_AIRFLOW
+# =============================================================================
+#
+# MODE AIRFLOW CHOISI : LocalExecutor
+# ────────────────────────────────────
+# LocalExecutor = le scheduler et les tâches tournent dans le même processus.
+# C'est le mode le plus léger — parfait pour 8 GB RAM.
+#
+# COMPARAISON DES MODES :
+#
+#   SequentialExecutor (défaut SQLite)
+#     → 1 tâche à la fois, pas de parallélisme, déconseillé en prod
+#     → Usage RAM : ~300 MB
+#
+#   LocalExecutor (notre choix) ✅
+#     → Tâches en parallèle via subprocess, PostgreSQL comme backend
+#     → Pas de Redis, pas de Celery worker séparé
+#     → Usage RAM : ~800 MB à 1.5 GB
+#
+#   CeleryExecutor
+#     → Worker(s) séparés + Redis/RabbitMQ obligatoire
+#     → Conçu pour clusters multi-machines
+#     → Usage RAM : +4 GB minimum (trop lourd pour 8 GB)
+#
+#   KubernetesExecutor
+#     → Un pod Kubernetes par tâche
+#     → Nécessite un cluster K8s (hors scope)
+#
+# POURQUOI LocalExecutor EST LE MEILLEUR CHOIX ICI :
+#   1. 8 GB RAM disponibles → CeleryExecutor exclu
+#   2. Pipeline simple (6 tâches séquentielles) → pas besoin de parallélisme massif
+#   3. PostgreSQL déjà dans la stack → pas de service supplémentaire
+#   4. Portfolio / démo → LocalExecutor est suffisant et stable
+# =============================================================================
+
+x-airflow-common: &airflow-common
+  build: .
+  image: pme-airflow:latest          # une seule image partagée (évite le doublon 2 GB)
+  env_file: .env
+  environment:
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__DATABASE__SQL_ALCHEMY_CONN}
+    AIRFLOW__CORE__EXECUTOR:             LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES:        "false"
+    AIRFLOW__CORE__FERNET_KEY:           ${AIRFLOW__CORE__FERNET_KEY}
+    AIRFLOW_CONN_POSTGRES_PME:           ${AIRFLOW_CONN_POSTGRES_PME}
+    POSTGRES_USER:                       ${POSTGRES_USER}
+    POSTGRES_PASSWORD:                   ${POSTGRES_PASSWORD}
+    POSTGRES_DB:                         ${POSTGRES_DB}
+    POSTGRES_HOST:                       postgres
+    POSTGRES_PORT:                       ${POSTGRES_PORT}
+    RAW_DATA_DIR:                        ${RAW_DATA_DIR}
+    SLACK_WEBHOOK_URL:                   ${SLACK_WEBHOOK_URL}
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./scripts:/opt/airflow/scripts
+    - ./data:/opt/airflow/data
+    - ./logs:/opt/airflow/logs
+    - ./pme_dbt:/opt/airflow/pme_dbt
+  mem_limit: 1g                        # limite RAM par conteneur Airflow
+  depends_on:
+    postgres:
+      condition: service_healthy
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "10m"
+      max-file: "3"
+  networks:
+    - airflow_network
 
 services:
-  # ─── PostgreSQL  ─────────────────────────────────
+
   postgres:
     image: postgres:15
     container_name: pme_postgres
+    env_file: .env
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_USER:     ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_DB:       ${POSTGRES_DB}
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
       - ./init-db:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - airflow_network
 
-  # ─── Airflow Webserver ────────────────────────────────────────────
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username admin \
+          --password admin \
+          --firstname Admin \
+          --lastname User \
+          --role Admin \
+          --email admin@example.com
+    restart: "no"
+
   airflow-webserver:
-    # MODIF : On ne pointe plus sur "image", mais sur le Dockerfile local
-    build: . 
+    <<: *airflow-common
     container_name: airflow_webserver
-    depends_on:
-      - postgres
-    environment:
-      # On passe les variables pour qu'Airflow fonctionne...
-      AIRFLOW__CORE__LOAD_EXAMPLES: ${AIRFLOW__CORE__LOAD_EXAMPLES}
-      AIRFLOW__CORE__EXECUTOR: ${AIRFLOW__CORE__EXECUTOR}
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__CORE__SQL_ALCHEMY_CONN}
-      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY}
-      # ... ET pour que TON script ingestion.py puisse les lire !
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_HOST: postgres
-    volumes:
-      - ./dags:/opt/airflow/dags
-      - ./scripts:/opt/airflow/scripts
-      - ./great_expectations:/opt/airflow/great_expectations
-      - ./data:/opt/airflow/data  # MODIF : Ajout du dossier data !
+    command: webserver
     ports:
       - "8080:8080"
-    command: webserver
-    networks:
-      - airflow_network
-
-  # ─── Airflow Scheduler ────────────────────────────────────────────
-  airflow-scheduler:
-    build: . # MODIF : Utilise aussi ton image personnalisée
-    container_name: airflow_scheduler
     depends_on:
-      - postgres
-    environment:
-      AIRFLOW__CORE__LOAD_EXAMPLES: ${AIRFLOW__CORE__LOAD_EXAMPLES}
-      AIRFLOW__CORE__EXECUTOR: ${AIRFLOW__CORE__EXECUTOR}
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__CORE__SQL_ALCHEMY_CONN}
-      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY}
-      # Variables pour le script
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_HOST: postgres
-    volumes:
-      - ./dags:/opt/airflow/dags
-      - ./scripts:/opt/airflow/scripts
-      - ./great_expectations:/opt/airflow/great_expectations
-      - ./data:/opt/airflow/data # MODIF : Ajout du dossier data !
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: always
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow_scheduler
     command: scheduler
-    networks:
-      - airflow_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: always
 
 volumes:
   postgres_data:

@@ -1,0 +1,32 @@
+id_produit,libelle,categorie,sous_categorie,prix_catalogue,unite
+1,Ramette papier A4 80g,Papeterie,Papier,4.90,ramette
+2,Ramette papier A4 90g,Papeterie,Papier,6.50,ramette
+3,Ramette papier A3 80g,Papeterie,Papier,9.90,ramette
+4,Stylo bille bleu BIC,Papeterie,Écriture,0.45,unité
+5,Stylo bille rouge BIC,Papeterie,Écriture,0.45,unité
+6,Marqueur permanent noir,papeterie,Écriture,1.20,unité
+7,Surligneur jaune,Papeterie,Écriture,0.80,unité
+8,Classeur A4 dos 8cm,Classement,Classeurs,3.20,unité
+9,Classeur A4 dos 5cm,Classement,Classeurs,2.40,unité
+10,Chemise plastique transparente,Classement,Pochettes,0.30,unité
+11,Boîte archives carton,Classement,Archivage,2.80,unité
+12,Intercalaires 12 touches,Classement,Classeurs,1.60,jeu
+13,Étiquettes adhésives 105x42,Classement,Étiquettes,0.00,planche 100
+14,Toner HP LaserJet noir,Consommables,Cartouches,45.00,unité
+15,Toner Canon PIXMA couleur,Consommables,Cartouches,32.00,unité
+16,Toner Epson EcoTank noir,Consommables,,18.50,unité
+17,Ramette étiquettes CD,Consommables,Supports,8.20,boîte 100
+18,Ruban adhésif Scotch 33m,Bureautique,Adhésifs,1.90,rouleau
+19,Colle en stick 40g,Bureautique,Adhésifs,1.10,unité
+20,Ciseaux bureau 21cm,Bureautique,Découpe,3.50,unité
+21,Agrafeuse de bureau 24/6,Bureautique,Agrafage,8.90,unité
+22,Boîte agrafes 24/6 - 1000,Bureautique,Agrafage,1.80,boîte
+23,Perforateur 2 trous,Bureautique,Agrafage,0.00,unité
+24,Calculatrice de bureau,Bureautique,Électronique,14.90,unité
+25,Corbeille courrier métal,Mobilier,Rangement,18.50,unité
+26,Porte-stylos métal,Mobilier,Rangement,9.20,unité
+27,Tableau blanc magnétique 90x60,Mobilier,Affichage,49.00,unité
+28,Feutres tableau blanc - kit 4,Mobilier,Affichage,5.60,kit
+29,Bloc-notes A5 spirale 100f,Papeterie,Cahiers,2.90,unité
+30,Carnet réunion A4 100f,Papeterie,Cahiers,4.20,unité
+31,Ramette papier A4 80g,Papeterie,Papier,4.90,ramette

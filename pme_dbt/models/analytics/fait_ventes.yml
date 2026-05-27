@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: fait_ventes
+    description: "Table de faits ventes enrichie — colonnes temporelles et montant TTC calculés."
+    columns:
+      - name: id_vente
+        tests:
+          - not_null
+          - unique
+      - name: montant_ht
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      - name: remise_pct
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+      - name: annee_commande
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 2020
+              max_value: 2030

@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Données brutes ingérées par ingestion.py depuis les CSV sources."
+
+    tables:
+      - name: dim_regions
+        description: "Régions commerciales France."
+      - name: dim_clients
+        description: "Clients PME/TPE — données brutes avec erreurs intentionnelles."
+      - name: dim_produits
+        description: "Catalogue produits fournitures de bureau."
+      - name: dim_vendeurs
+        description: "Équipe commerciale."
+      - name: fait_ventes
+        description: "Lignes de commande — table de faits brute."

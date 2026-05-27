@@ -1,70 +1,26 @@
-# ==========================================================
-# GREAT EXPECTATIONS
-# ==========================================================
-great_expectations/uncommitted/
-!great_expectations/uncommitted/.gitkeep
-great_expectations/plugins/
-great_expectations/expectations/checkpoint_store/
+# Credentials
+.env
+*.key
+*.pem
 
-# ==========================================================
-# DBT (pme_dbt)
-# ==========================================================
-# On ignore les fichiers compilés et les logs de dbt
+# dbt
 pme_dbt/target/
 pme_dbt/dbt_packages/
 pme_dbt/logs/
-# Si tu as un fichier profiles.yml local pour le test (attention aux secrets)
-pme_dbt/profiles.yml
+profiles.yml
 
-# ==========================================================
-# ENVIRONNEMENT & PYTHON
-# ==========================================================
-.env
-.env.local
-.env.*.local
+# Airflow
+logs/
+airflow.db
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-dist/
-build/
 .venv/
 venv/
-ENV/
 
-# ==========================================================
-# IDE & SYSTÈME
-# ==========================================================
+# IDE
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
 .DS_Store
 Thumbs.db
-
-# ==========================================================
-# AIRFLOW
-# ==========================================================
-airflow/logs/
-airflow/dags/__pycache__/
-airflow/plugins/__pycache__/
-
-# ==========================================================
-# DATA (Ne jamais versionner les données brutes)
-# ==========================================================
-data/
-*.csv
-*.xlsx
-*.xls
-*.parquet
-*.json
-!great_expectations/**/*.json
-
-# ==========================================================
-# DOCKER & LOGS
-# ==========================================================
-.dockerignore
-docker-compose.override.yml
-*.log
-logs/

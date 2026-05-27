@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: stg_regions
+    description: "Régions commerciales nettoyées."
+    columns:
+      - name: id_region
+        description: "Identifiant région."
+        tests:
+          - not_null
+          - unique
+      - name: nom_region
+        tests:
+          - not_null

@@ -1,0 +1,9 @@
+id_vendeur,prenom,nom,email_vendeur,equipe,manager
+1,Julien,Marchand,j.marchand@officepro.fr,Nord,Sophie Lambert
+2,Ambre,Delacroix,a.delacroix@officepro.fr,Nord,Sophie Lambert
+3,Karim,Benali,k.benali@officepro.fr,Sud,Eric Fontaine
+4,Lucie,Morin,l.morin@officepro.fr,Sud,Eric Fontaine
+5,Baptiste,Girard,b.girard@officepro.fr,Est,Eric Fontaine
+6,Nathalie,Perret,n.perret@officepro.fr,Ouest,Sophie Lambert
+7,Thomas,Vasseur,t.vasseur@officepro.fr,Île-de-France,
+8,Clara,Schmitt,c.schmitt@officepro.fr,Est,Eric Fontaine
