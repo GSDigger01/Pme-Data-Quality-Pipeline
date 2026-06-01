@@ -4,17 +4,17 @@ models:
     description: "Vendeurs nettoyés — noms normalisés, emails en minuscules."
     columns:
       - name: id_vendeur
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: prenom
-        tests:
+        data_tests:
           - not_null
       - name: nom
-        tests:
+        data_tests:
           - not_null
       - name: email_vendeur
-        tests:
+        data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_match_regex:
               regex: '^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$'

@@ -47,7 +47,7 @@ ingestion:     ## Ingestion CSV → raw.* manuellement
 
 pipeline:      ## Pipeline complet sans Airflow (test rapide)
 	@echo "→ 1/5 Ingestion"
-	$(DOCKER_EXEC) $(SCHEDULER) python /opt/airflow/scripts/ingestion.py
+	$(DOCKER_EXEC) $(SCHEDULER) bash -c "RAW_DATA_DIR=/opt/airflow/data/raw python /opt/airflow/scripts/ingestion.py"
 	@echo "→ 2/5 dbt run staging"
 	$(DOCKER_EXEC) $(SCHEDULER) bash -c "cd $(DBT_DIR) && dbt run --select staging.*"
 	@echo "→ 3/5 dbt test staging"
@@ -68,6 +68,7 @@ check-staging:  ## Tables staging
 check-analytics: ## Tables + vues analytics
 	$(DOCKER_EXEC) $(POSTGRES) psql -U admin -d pme_data \
 		-c "\dt analytics.*" -c "\dv analytics.*"
+
 count-all:      ## Lignes dans les 3 schémas
 	$(DOCKER_EXEC) $(POSTGRES) psql -U admin -d pme_data -c \
 		"SELECT schemaname, tablename, n_live_tup AS lignes \

@@ -5,9 +5,9 @@ models:
     columns:
       - name: id_region
         description: "Identifiant région."
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: nom_region
-        tests:
+        data_tests:
           - not_null

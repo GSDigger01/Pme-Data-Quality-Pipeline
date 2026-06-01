@@ -4,31 +4,31 @@ models:
     description: "Ventes nettoyées — dates futures, montants négatifs et remises aberrantes filtrés."
     columns:
       - name: id_vente
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: date_commande
-        tests:
+        data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_be_between:
               min_value: "'2020-01-01'::date"
               max_value: "CURRENT_DATE"
       - name: id_client
-        tests:
+        data_tests:
           - not_null
       - name: remise_pct
-        tests:
+        data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_be_between:
               min_value: 0
               max_value: 100
       - name: montant_ht
-        tests:
+        data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_be_between:
               min_value: 0
       - name: quantite
-        tests:
+        data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_be_between:
               min_value: 1

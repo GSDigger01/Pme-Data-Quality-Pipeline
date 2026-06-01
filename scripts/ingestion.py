@@ -32,7 +32,7 @@ _PORT = os.getenv("POSTGRES_PORT", "5432")
 _DB   = os.getenv("POSTGRES_DB")
 
 DATABASE_URL = f"postgresql+psycopg2://{_USER}:{_PASS}@{_HOST}:{_PORT}/{_DB}"
-RAW_DATA_DIR = os.getenv("RAW_DATA_DIR", "./data/raw")
+RAW_DATA_DIR =  "/opt/airflow/data/raw"
 
 TABLES = [
     ("dim_regions.csv",  "dim_regions"),

@@ -6,8 +6,7 @@
   config(
     materialized     = 'incremental',
     unique_key       = 'id_vente',
-    incremental_strategy = 'merge',
-    merge_update_columns = []   -- liste vide = INSERT uniquement, jamais UPDATE
+    incremental_strategy = 'merge'
   )
 }}
 

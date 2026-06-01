@@ -88,5 +88,5 @@ Les vues KPI sont directement disponibles comme tables dans Power BI.
 ## Auteur
 
 **Francis Nogo** — Data Analyst BI & Data Quality  
-PL-300 · dbt Fundamentals · Databricks  
+PL-300 · dbt Fundamentals · Ms Fabric  
 nogodata001@gmail.com

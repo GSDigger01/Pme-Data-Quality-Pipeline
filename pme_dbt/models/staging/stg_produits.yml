@@ -4,20 +4,20 @@ models:
     description: "Produits nettoyés — dédoublonnés, catégories normalisées, prix invalides remplacés par NULL."
     columns:
       - name: id_produit
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: libelle
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: categorie
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
               values: ['Papeterie', 'Classement', 'Bureautique', 'Consommables', 'Mobilier']
       - name: prix_catalogue
-        tests:
+        data_tests:
           - dbt_expectations.expect_column_values_to_be_between:
               min_value: 0
               strictly: true  # prix > 0 obligatoire si renseigné
