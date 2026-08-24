@@ -1,13 +1,8 @@
-# =============================================================================
-# pme_dbt/dbt_project.yml
-# Configuration principale du projet dbt
-# =============================================================================
-
 name: 'pme_dbt'
 version: '1.0.0'
 config-version: 2
 
-profile: 'pme_dbt'  # référence profiles.yml (~/.dbt/profiles.yml)
+profile: 'pme_dbt'  
 
 model-paths:  ["models"]
 macro-paths:  ["macros"]
@@ -20,13 +15,13 @@ models:
   pme_dbt:
 
     staging:
-      +materialized: table      # TRUNCATE + INSERT à chaque run
-      +schema: staging          # → staging.stg_*
+      +materialized: table      
+      +schema: staging         
 
     analytics:
-      +materialized: incremental  # MERGE SCD1 si la table existe
-      +schema: analytics          # → analytics.*
+      +materialized: incremental  
+      +schema: analytics          
       +on_schema_change: sync_all_columns
 
       vues_kpi:
-        +materialized: view     # recalculé à chaque requête (léger)
+        +materialized: view     

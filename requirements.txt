@@ -1,21 +1,16 @@
 # =============================================================================
 # requirements.txt — PROJET_GX_AIRFLOW
 # =============================================================================
-#
-# RÈGLE VERSIONS :
-#   Sans version → géré par constraints Airflow (pas de conflit possible)
-#   Avec version → absent du constraints Airflow (on fixe nous-mêmes)
-## =============================================================================
 
-# ── Airflow providers (sans version → constraints décide) ────────────────────
+
+# ── Airflow providers ────────────────────
 apache-airflow-providers-postgres
 apache-airflow-providers-slack
 
-# ── dbt (avec version → absent du constraints) ───────────────────────────────
 dbt-core==1.8.6
 dbt-postgres==1.8.2
 
-# ── Data (sans version → constraints décide) ─────────────────────────────────
+# ── Data ─────────────────────────────────
 pandas
 SQLAlchemy
 psycopg2-binary

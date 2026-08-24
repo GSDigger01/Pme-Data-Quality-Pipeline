@@ -8,7 +8,6 @@ Séquence des 6 tâches :
            → dbt_analytics → dbt_test_analytics → slack_summary
 
 Stack : Airflow 2.9.2 | dbt Core 1.8.6 | PostgreSQL 15
-Qualité : dbt-expectations (remplace GX)
 """
 
 import importlib.util
@@ -41,39 +40,62 @@ def _ingestion_task(**context):
 
 # ── dbt test avec alerte Slack si échec ───────────────────────────────────────
 def _dbt_test_with_alert(select: str, **context):
-    """Lance dbt test et envoie une alerte Slack si des tests échouent."""
-    from scripts.slack_notify import notify_dbt_failure
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "slack_notify",
+        "/opt/airflow/scripts/slack_notify.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
 
     result = subprocess.run(
         ["dbt", "test", "--select", select],
         capture_output=True, text=True,
-        cwd=DBT_DIR
+        cwd="/opt/airflow/pme_dbt"
     )
     if result.returncode != 0:
-        notify_dbt_failure(select, result.stdout + result.stderr)
+        mod.notify_dbt_failure(select, result.stdout + result.stderr)
         raise Exception(f"dbt test FAILED sur {select}")
     return result.stdout
 
 
 # ── Résumé Slack quotidien ────────────────────────────────────────────────────
 def _slack_summary(**context):
-    from scripts.slack_notify import notify_daily_summary, notify_success
+    import importlib.util
 
-    # Stats depuis XCom (poussées par ingestion_task)
-    stats = context["ti"].xcom_pull(task_ids="ingestion", key="ingestion_stats") or {}
+    spec = importlib.util.spec_from_file_location(
+        "slack_notify", "/opt/airflow/scripts/slack_notify.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
 
-    notify_daily_summary(
-        stats={
-            "Lignes ingérées": sum(stats.values()),
-            "Tables raw chargées": len(stats),
-            "Date run": context.get("ds", ""),
-        },
-        date=context.get("ds", "")
-    )
-    notify_success(
-        dag_id=context["dag"].dag_id,
-        run_id=context["run_id"],
-    )
+    stats = context["ti"].xcom_pull(
+        task_ids="ingestion",
+        key="ingestion_stats"
+    ) or {}
+
+    # Un seul message qui contient tout
+    import requests, os
+    from datetime import datetime
+
+    webhook = os.getenv("SLACK_WEBHOOK_URL", "")
+    if webhook:
+        message = {
+            "text": (
+                f"✅ *Pipeline PME terminé avec succès*\n"
+                f"DAG : `{context['dag'].dag_id}`\n"
+                f"Run : `{context['run_id']}`\n"
+                f"Date : {datetime.now().strftime('%Y-%m-%d %H:%M')}\n"
+                f"\n"
+                f"📊 *Données chargées :*\n"
+                + "\n".join(
+                    f"  • `{table}` : *{n} lignes*"
+                    for table, n in stats.items()
+                ) or "  • Aucune stat disponible"
+            )
+        }
+        requests.post(webhook, json=message, timeout=5)
 
 
 # ── DAG ───────────────────────────────────────────────────────────────────────
@@ -117,7 +139,7 @@ with DAG(
     slack_summary = PythonOperator(
         task_id="slack_summary",
         python_callable=_slack_summary,
-        trigger_rule="all_done",  # s'exécute même si une tâche précédente a échoué
+        trigger_rule="all_done", 
     )
 
     # ── Dépendances ────────────────────────────────────────────────────────────

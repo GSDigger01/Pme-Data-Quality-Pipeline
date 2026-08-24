@@ -28,7 +28,6 @@ RUN apt-get update \
 USER airflow
 
 # Téléchargement des contraintes Airflow 2.9.2 / Python 3.11
-# Ce fichier impose les versions compatibles — évite tous les conflits pip
 RUN curl -sSL \
     "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.2/constraints-3.11.txt" \
     -o /home/airflow/constraints.txt

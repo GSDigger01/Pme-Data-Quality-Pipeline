@@ -2,41 +2,13 @@
 # docker-compose.yml — PROJET_GX_AIRFLOW
 # =============================================================================
 #
-# MODE AIRFLOW CHOISI : LocalExecutor
-# ────────────────────────────────────
-# LocalExecutor = le scheduler et les tâches tournent dans le même processus.
-# C'est le mode le plus léger — parfait pour 8 GB RAM.
-#
-# COMPARAISON DES MODES :
-#
-#   SequentialExecutor (défaut SQLite)
-#     → 1 tâche à la fois, pas de parallélisme, déconseillé en prod
-#     → Usage RAM : ~300 MB
-#
-#   LocalExecutor (notre choix) ✅
-#     → Tâches en parallèle via subprocess, PostgreSQL comme backend
-#     → Pas de Redis, pas de Celery worker séparé
-#     → Usage RAM : ~800 MB à 1.5 GB
-#
-#   CeleryExecutor
-#     → Worker(s) séparés + Redis/RabbitMQ obligatoire
-#     → Conçu pour clusters multi-machines
-#     → Usage RAM : +4 GB minimum (trop lourd pour 8 GB)
-#
-#   KubernetesExecutor
-#     → Un pod Kubernetes par tâche
-#     → Nécessite un cluster K8s (hors scope)
-#
-# POURQUOI LocalExecutor EST LE MEILLEUR CHOIX ICI :
-#   1. 8 GB RAM disponibles → CeleryExecutor exclu
-#   2. Pipeline simple (6 tâches séquentielles) → pas besoin de parallélisme massif
-#   3. PostgreSQL déjà dans la stack → pas de service supplémentaire
-#   4. Portfolio / démo → LocalExecutor est suffisant et stable
+# MODE AIRFLOW CHOISI : LocalExecutor ( le scheduler et les tâches tournent dans le même processus)
+
 # =============================================================================
 
 x-airflow-common: &airflow-common
   build: .
-  image: pme-airflow:latest          # une seule image partagée (évite le doublon 2 GB)
+  image: pme-airflow:latest          
   env_file: .env
   environment:
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__DATABASE__SQL_ALCHEMY_CONN}
@@ -126,6 +98,8 @@ services:
     <<: *airflow-common
     container_name: airflow_scheduler
     command: scheduler
+    ports:
+    - "8081:8081"
     depends_on:
       postgres:
         condition: service_healthy

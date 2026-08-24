@@ -1,13 +1,10 @@
 """
-scripts/ingestion.py
+scripts/ingestion.py — VERSION WSL/Ubuntu
 ─────────────────────────────────────────────────────────────────────────────
-Ingestion des fichiers CSV bruts vers le schéma `raw` de PostgreSQL.
-
-Principes :
-  - pandas + SQLAlchemy  → standard data engineering
-  - load_dotenv()        → lit le .env en local, ignoré si vars déjà définies
-  - dtype=str            → tout arrive en TEXT dans raw (pas de cast pandas)
-  - if_exists='replace'  → idempotent : re-lancer ne crée pas de doublons
+Modifications vs version Windows :
+  - RAW_DATA_DIR revient via os.getenv() — plus de hardcoding nécessaire
+    (WSL n'a pas le bug de conversion de chemin de Git Bash/Windows)
+  - load_dotenv() fonctionne normalement depuis Ubuntu
 """
 
 import os
@@ -32,7 +29,9 @@ _PORT = os.getenv("POSTGRES_PORT", "5432")
 _DB   = os.getenv("POSTGRES_DB")
 
 DATABASE_URL = f"postgresql+psycopg2://{_USER}:{_PASS}@{_HOST}:{_PORT}/{_DB}"
-RAW_DATA_DIR =  "/opt/airflow/data/raw"
+
+# WSL : os.getenv fonctionne correctement — plus de bug de conversion de chemin
+RAW_DATA_DIR = os.getenv("RAW_DATA_DIR", "/opt/airflow/data/raw")
 
 TABLES = [
     ("dim_regions.csv",  "dim_regions"),
@@ -53,18 +52,18 @@ def run_ingestion() -> dict:
         if not os.path.exists(filepath):
             raise FileNotFoundError(f"{filepath} n'existe pas.")
 
-        log.info("Lecture  ← %s", filepath)
+        log.info("Lecture  <- %s", filepath)
         df = pd.read_csv(filepath, dtype=str)
 
-        log.info("Chargement → raw.%-20s (%d lignes)", table_name, len(df))
+        log.info("Chargement -> raw.%-20s (%d lignes)", table_name, len(df))
         df.to_sql(name=table_name, con=engine, schema="raw",
                   if_exists="replace", index=False)
 
         stats[table_name] = len(df)
-        log.info("✓  raw.%s", table_name)
+        log.info("ok  raw.%s", table_name)
 
-    log.info("─" * 52)
-    log.info("Ingestion terminée — total : %d lignes", sum(stats.values()))
+    log.info("-" * 52)
+    log.info("Ingestion terminee — total : %d lignes", sum(stats.values()))
     for table, n in stats.items():
         log.info("  %-22s  %d lignes", table, n)
     return stats

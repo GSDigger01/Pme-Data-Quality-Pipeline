@@ -1,25 +1,30 @@
 version: 2
 models:
   - name: stg_clients
-    description: "Clients nettoyés depuis raw — dédoublonnés, emails/téléphones validés."
+    description: "Staging layer: données clients nettoyées et standardisées"
     columns:
       - name: id_client
+        description: "Identifiant unique client"
         data_tests:
           - not_null
           - unique
       - name: raison_sociale
+        description: "Raison sociale du client"
         data_tests:
           - not_null
       - name: email
+        description: "Adresse email du client"
         data_tests:
           - dbt_expectations.expect_column_values_to_match_regex:
               regex: '^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$'
               row_condition: "email IS NOT NULL"
       - name: segment
+        description: "Segment du client"
         data_tests:
           - accepted_values:
               values: ['TPE', 'PME', 'GRAND COMPTE']
       - name: id_region
+        description: "Identifiant de la région"
         data_tests:
           - not_null
           - relationships:
