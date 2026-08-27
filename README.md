@@ -1,4 +1,4 @@
-<!-- BANNIERE — Remplacer par votre bannière Canva -->
+<!-- Bannière : remplacer par votre visuel Canva -->
 <p align="center">
   <img src="assets/Banner.png" alt="PME Data Quality Pipeline Banner" width="80%"/>
 </p>
@@ -9,206 +9,203 @@
   <img src="https://img.shields.io/badge/Apache%20Airflow-2.9.2-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white"/>
   <img src="https://img.shields.io/badge/dbt%20Core-1.8.6-FF694B?style=for-the-badge&logo=dbt&logoColor=white"/>
   <img src="https://img.shields.io/badge/PostgreSQL-15-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Slack-Alerts-4A154B?style=for-the-badge&logo=slack&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Docker-Conteneurisé-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Slack-Alertes-4A154B?style=for-the-badge&logo=slack&logoColor=white"/>
 </p>
 
 <br/>
 
-> **End-to-end data quality pipeline** designed for SMEs — automating ingestion,
-> transformation, validation and real-time alerting on a B2B office supplies dataset.
+# Pipeline de Qualité des Données · PME
 
----
+> Pipeline data **de bout en bout** conçu pour les PME et TPE : ingestion, transformation,
+> validation et alertes en temps réel sur un jeu de données B2B de fournitures de bureau.
 
-## Business Value
+<br/>
 
-Most SMEs have data. Very few have **reliable** data.
+## Valeur métier
 
-This project demonstrates how a modern data pipeline eliminates the most common
-business pain points :
+La plupart des PME ont des données. Très peu en ont des **fiables**.
 
-| Problem | Solution |
+| Problème | Solution |
 |---|---|
-| Reports showing conflicting numbers | Single source of truth in `analytics` schema |
-| Hours lost reconciling Excel files | Fully automated daily pipeline |
-| Anomalies discovered too late | Real-time Slack alerts before dashboards are impacted |
-| No visibility on what's running | Airflow UI + dbt lineage documentation |
-| Decisions based on gut feeling | KPI views ready for Power BI |
+| Rapports contradictoires | Source de vérité unique dans le schéma `analytics` |
+| Heures perdues à réconcilier des fichiers | Pipeline quotidien entièrement automatisé |
+| Anomalies découvertes trop tard | Alertes Slack avant d'impacter les dashboards |
+| Aucune visibilité sur ce qui tourne | Interface Airflow + lineage dbt |
+| Décisions prises à l'instinct | Vues KPI prêtes pour Power BI |
 
----
+<br/>
 
-## Pipeline Overview
+## Architecture du pipeline
 
-<!-- IMAGE PIPELINE — Remplacer le chemin ci-dessous par votre capture -->
 <p align="center">
-  <img src="assets/Pipeline.png" alt="Pipeline Architecture" width="90%"/>
+  <img src="assets/Pipeline.png" alt="Architecture du pipeline" width="90%"/>
   <br/>
-  <em>End-to-end pipeline :  sources → raw → staging → analytics </em>
+  <em>Flux complet : sources CSV · raw · staging · analytics</em>
 </p>
 
 <br/>
 
-The pipeline runs through **3 PostgreSQL layers** :
+Le pipeline transite par **3 schémas PostgreSQL** :
 
 ```
-CSV Sources  →  raw.*  →  staging.*  →  analytics.*  →  Slack / Power BI
+Sources CSV  →  raw.*  →  staging.*  →  analytics.*  →  Slack / Power BI
                   ↑            ↑              ↑
-               Ingestion   dbt models     dbt models
-               (Python)    + tests        + KPI views
+               Ingestion   Modèles dbt    Modèles dbt
+               (Python)    + tests        + vues KPI
 ```
 
-| Layer | Role |
+| Schéma | Rôle |
 |---|---|
-| `raw` | Exact mirror of CSV sources — no transformation |
-| `staging` | Cleaned, typed, deduplicated data |
-| `analytics` | Business-ready dimensions, fact table, and KPI views |
+| `raw` | Miroir exact des sources CSV, sans transformation |
+| `staging` | Données nettoyées, typées et dédoublonnées |
+| `analytics` | Dimensions, table de faits et vues KPI prêtes pour la BI |
 
----
+<br/>
 
-## Orchestration — Apache Airflow
+## Orchestration · Apache Airflow
 
-The entire pipeline is orchestrated by a single Airflow DAG with **6 tasks** :
-
-<!-- IMAGE DAG AIRFLOW — Remplacer le chemin ci-dessous par votre capture -->
 <p align="center">
-  <img src="assets/DAG_Airflow.png" alt="Airflow DAG - All tasks green" width="90%"/>
+  <img src="assets/DAG_Airflow.png" alt="DAG Airflow · toutes les tâches réussies" width="90%"/>
   <br/>
-  <em>All 6 tasks completed successfully — Airflow Graph View</em>
+  <em>Les 6 étapes complétées avec succès · Vue graphe Airflow</em>
 </p>
 
 <br/>
 
 ```
-ingestion → dbt_staging → dbt_test_staging → dbt_analytics → dbt_test_analytics → slack_summary
+ingestion · dbt_staging · dbt_test_staging · dbt_analytics · dbt_test_analytics · slack_summary
 ```
 
-Each task has a specific operator chosen for the right reasons :
-- Data ingestion and validation tasks use **PythonOperator** (custom logic + Slack integration)
-- dbt transformation tasks use **BashOperator** (native CLI execution)
+Les tâches d'ingestion et de validation utilisent le **PythonOperator** (logique métier + Slack).
+Les transformations dbt utilisent le **BashOperator** (exécution CLI native).
 
----
+<br/>
 
-## Data Quality — dbt Core + dbt-expectations
+## Qualité des données · dbt Core
 
-Data quality is enforced at **two levels** :
+La qualité est contrôlée à **deux niveaux** :
 
-**Staging (blocking)** — if a test fails, analytics is not populated :
-- Null checks on mandatory fields
-- Email format validation
-- Business range checks (e.g. discount between 0% and 100%)
-- Referential integrity between tables
+**Staging (bloquant) :** si un test échoue, analytics n'est pas alimenté.
+- Champs obligatoires non nuls
+- Validation du format des emails
+- Contrôles métier (ex. remise entre 0 % et 100 %)
+- Intégrité référentielle entre les tables
 
-**Analytics (alerting)** — anomalies trigger a Slack alert without blocking :
-- Row count within expected bounds
-- KPI coherence checks
+**Analytics (alertant) :** les anomalies déclenchent une alerte Slack sans bloquer.
+- Volumes dans les plages attendues
+- Cohérence des indicateurs clés
 
-> Tests are declared in YAML alongside each model.
-> Failed rows are stored in a dedicated audit schema for investigation.
+> Les tests sont déclarés en YAML aux côtés de chaque modèle.
+> Les lignes en échec sont stockées dans un schéma d'audit dédié pour investigation.
 
----
+<br/>
 
-## Real-time Monitoring — Slack
+## Lineage et gouvernance · dbt
 
-The pipeline sends targeted Slack notifications :
+Le lineage dbt retrace l'origine de chaque donnée, du fichier source jusqu'à la vue KPI finale.
+Il constitue un élément clé de **gouvernance** : chaque transformation est documentée,
+versionnée et traçable.
 
-<!-- IMAGE SLACK — Remplacer le chemin ci-dessous par votre capture -->
 <p align="center">
-  <img src="assets/Slack_notif.jpg" alt="Slack Pipeline Notifications" width="20%"/>
+  <img src="assets/Lineage_dim_clients.png" alt="Lineage dbt · dim_clients" width="90%"/>
   <br/>
-  <em>top: test failure alert with details ; Down: success summary with row counts</em>
+  <em>Lineage de la dimension clients · de raw.dim_clients jusqu'à analytics.dim_clients</em>
 </p>
 
 <br/>
 
-| Event | Notification |
+**Ce que le lineage apporte concrètement :**
+
+| Bénéfice | Impact |
 |---|---|
-| dbt test failure | Immediate alert with test name and error details |
-| Pipeline success | Summary with row counts per table |
+| Traçabilité complète | On sait exactement d'où vient chaque colonne et quelle règle s'y applique |
+| Détection d'impact | Modifier un modèle upstream identifie immédiatement les modèles affectés |
+| Confiance dans les données | Les équipes métier savent ce qui a été nettoyé et pourquoi |
+| Conformité | Base documentée et auditée, utile pour tout projet de gouvernance (DAMA, RGPD) |
 
----
+<br/>
 
-## Tech Stack
+## Monitoring · Slack
 
-| Tool | Version | Role |
+<p align="center">
+  <img src="assets/Slack_notif.jpg" alt="Notifications Slack du pipeline" width="20%"/>
+  <br/>
+  <em>Haut : alerte d'échec de test avec détail · Bas : résumé de succès avec volumes</em>
+</p>
+
+<br/>
+
+| Événement | Notification |
+|---|---|
+| Échec d'un test dbt | Alerte immédiate avec le nom du test et les détails |
+| Pipeline terminé | Résumé avec le nombre de lignes chargées par table |
+
+<br/>
+
+## Stack technique
+
+| Outil | Version | Rôle |
 |---|---|---|
-| Apache Airflow | 2.9.2 | Orchestration — LocalExecutor |
-| dbt Core | 1.8.6 | SQL transformation |
-| dbt-expectations | ≥ 0.10.0 | Advanced data quality tests |
-| PostgreSQL | 15 | 3-layer data warehouse |
-| Python | 3.11 | Ingestion + Slack notifications |
-| Docker Compose | — | Containerized stack |
-| Power BI | — | Analytics layer connection |
+| Apache Airflow | 2.9.2 | Orchestration · LocalExecutor |
+| dbt Core | 1.8.6 | Transformation SQL modulaire |
+| dbt-expectations | ≥ 0.10.0 | Tests de qualité avancés |
+| PostgreSQL | 15 | Entrepôt de données 3 couches |
+| Python | 3.11 | Ingestion + notifications |
+| Docker Compose | · | Stack conteneurisée |
+| Power BI | · | Connexion à la couche analytics |
 
----
+<br/>
 
-## KPI Views available in analytics
+## Vues KPI disponibles dans analytics
 
-| View | Business Use |
+| Vue | Usage métier |
 |---|---|
-| `v_ca_par_vendeur` | Sales performance by rep |
-| `v_ca_par_region` | Revenue by commercial region |
-| `v_ca_mensuel` | Monthly revenue trend |
-| `v_ca_par_categorie` | Pareto analysis by product category |
-| `v_panier_par_segment` | Basket size by client segment (TPE/PME) |
-| `v_clients_a_risque` | Inactive clients (90+ days) — CRM trigger |
+| `v_ca_par_vendeur` | Performance commerciale par représentant |
+| `v_ca_par_region` | Chiffre d'affaires par région commerciale |
+| `v_ca_mensuel` | Tendance mensuelle du CA |
+| `v_ca_par_categorie` | Analyse Pareto par catégorie produit |
+| `v_panier_par_segment` | Panier moyen par segment client (TPE/PME) |
+| `v_clients_a_risque` | Clients inactifs depuis plus de 90 jours · déclencheur CRM |
 
----
+<br/>
 
-## Getting Started
+## Démarrage rapide
 
-> **Prerequisites :** Docker Desktop, Git, Make
+> Prérequis : Docker Desktop, Git, Make
 
 ```bash
-# 1. Clone the repository
+# Cloner le dépôt
 git clone https://github.com/ton-username/projet-gx-airflow.git
 cd projet-gx-airflow
 
-# 2. Configure environment
+# Configurer l'environnement
 cp .env.example .env
-# Edit .env with your credentials
 
-# 3. Start the stack
+# Démarrer la stack
 make up
 
-# 4. Install dbt packages
-make dbt-deps
+# Installer les packages dbt et lancer le pipeline
+make dbt-deps && make pipeline
 
-# 5. Run the full pipeline
-make pipeline
-
-# 6. Open Airflow UI
-# http://localhost:8080  (admin / admin)
+# Accéder à l'interface Airflow
+# http://localhost:8080  ·  admin / admin
 ```
 
----
+<br/>
 
-## Key Makefile Commands
+## À propos
 
-```bash
-make up                  # Start the full stack
-make pipeline            # Run full pipeline manually
-make dag-trigger         # Trigger Airflow DAG
-make count-all           # Check row counts across all 3 schemas
-make dbt-docs            # Generate dbt documentation
-make dbt-serve           # Browse lineage at http://localhost:8081
-make clean-docker        # Reclaim disk space
-```
+Projet portfolio démontrant les bonnes pratiques de Data Engineering applicables
+aux contextes PME, là où les données existent mais sont rarement fiables ou exploitables.
 
----
+**Auteur :** Francis Nogo · Data Analyst BI & Data Quality  
+**Certifications :** Microsoft PL-300 · dbt Fundamentals  
+**Contact :** [nogodata001@gmail.com](mailto:nogodata001@gmail.com)  
+**Entreprise :** [ASC-BI](https://linkedin.com/in/francis-nogo)
 
-## About
-
-Built as a portfolio project demonstrating production-grade data engineering practices
-applicable to SME contexts — where data exists but is rarely reliable or actionable.
-
-**Author :** Francis Nogo — Data Analyst BI & Data Quality
-**Certifications :** Microsoft PL-300 · dbt Fundamentals 
-**Contact :** [nogodata001@gmail.com](mailto:nogodata001@gmail.com)
-**Company :** [ASC-BI](https://linkedin.com/in/francis-nogo)
-
----
+<br/>
 
 <p align="center">
-  <em>If this project resonates with a challenge you're facing in your organization,
-  feel free to reach out.</em>
+  <em>Ce projet répond à un problème que vous rencontrez dans votre organisation ? N'hésitez pas à me contacter.</em>
 </p>
