@@ -39,7 +39,7 @@ La plupart des PME ont des données. Très peu en ont des **fiables**.
 ## Architecture du pipeline
 
 <p align="center">
-  <img src="assets/Pipeline.png" alt="Architecture du pipeline" width="90%"/>
+  <img src="assets/Pipeline.png" alt="Architecture du pipeline" width="100%"/>
   <br/>
   <em>Flux complet : sources CSV · raw · staging · analytics</em>
 </p>
@@ -66,7 +66,7 @@ Sources CSV  →  raw.*  →  staging.*  →  analytics.*  →  Slack / Power BI
 ## Orchestration · Apache Airflow
 
 <p align="center">
-  <img src="assets/DAG_Airflow.png" alt="DAG Airflow · toutes les tâches réussies" width="90%"/>
+  <img src="assets/DAG_Airflow.png" alt="DAG Airflow · toutes les tâches réussies" width="100%"/>
   <br/>
   <em>Les 6 étapes complétées avec succès · Vue graphe Airflow</em>
 </p>
@@ -108,7 +108,7 @@ Il constitue un élément clé de **gouvernance** : chaque transformation est do
 versionnée et traçable.
 
 <p align="center">
-  <img src="assets/Lineage_dim_clients.png" alt="Lineage dbt · dim_clients" width="90%"/>
+  <img src="assets/Lineage_client.png" alt="Lineage dbt · dim_clients" width="100%"/>
   <br/>
   <em>Lineage de la dimension clients · de raw.dim_clients jusqu'à analytics.dim_clients</em>
 </p>
@@ -129,7 +129,7 @@ versionnée et traçable.
 ## Monitoring · Slack
 
 <p align="center">
-  <img src="assets/Slack_notif.jpg" alt="Notifications Slack du pipeline" width="20%"/>
+  <img src="assets/Slack_notif.jpg" alt="Notifications Slack du pipeline" width="40%"/>
   <br/>
   <em>Haut : alerte d'échec de test avec détail · Bas : résumé de succès avec volumes</em>
 </p>
@@ -199,7 +199,7 @@ make dbt-deps && make pipeline
 Projet portfolio démontrant les bonnes pratiques de Data Engineering applicables
 aux contextes PME, là où les données existent mais sont rarement fiables ou exploitables.
 
-**Auteur :** Francis Nogo · Data Analyst BI & Data Quality  
+**Auteur :** Francis Nogo · Analytics Engineer   
 **Certifications :** Microsoft PL-300 · dbt Fundamentals  
 **Contact :** [nogodata001@gmail.com](mailto:nogodata001@gmail.com)  
 **Entreprise :** [ASC-BI](https://linkedin.com/in/francis-nogo)
